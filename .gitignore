@@ -1,0 +1,19 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Data
+*.csv
+*.zip
+*.jpg
+coco/
+*.numbers
+.DS_Store
+__MACOSX/
