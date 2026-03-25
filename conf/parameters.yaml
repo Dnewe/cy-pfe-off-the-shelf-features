@@ -1,0 +1,12 @@
+
+
+extraction:
+  data_dir: "data/01_raw/herbonaute"
+  max_imgs: 50
+
+  models:
+    cnn_layer: 3
+    vit_layer: 6
+  
+  
+train_test_split: [0.8, 0.2]

@@ -1,5 +1,10 @@
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+
 [project]
-name = "pfe-repo"
+name = "herbarium_features_ml"
 version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
@@ -11,7 +16,12 @@ dependencies = [
     "pandas>=3.0.1",
     "pytest>=9.0.2",
     "ruff>=0.15.6",
+    "scikit-learn>=1.8.0",
     "seaborn>=0.13.2",
     "torch>=2.10.0",
+    "torchvision>=0.26.0",
     "tqdm>=4.67.3",
 ]
+
+[tool.setuptools.packages.find]
+where = ["src"]

@@ -17,3 +17,8 @@ coco/
 *.numbers
 .DS_Store
 __MACOSX/
+
+# Processed data
+*.pt
+*.pth
+*.json
