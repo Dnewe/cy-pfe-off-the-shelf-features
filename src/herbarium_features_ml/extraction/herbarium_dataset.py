@@ -12,7 +12,11 @@ class HerbariumDataset(Dataset):
         self.dir_segmented = os.path.join(data_dir, "mission_herbonaute_2000_seg_black")
         labels_df = pd.read_csv(os.path.join(data_dir, "Data_v2.csv"), index_col="code")
 
-        img_names = [fn.split(".")[0] for fn in os.listdir(self.dir_original) if fn.split(".")[-1] == "jpg"]
+        img_names = [
+            fn.split(".")[0]
+            for fn in os.listdir(self.dir_original)
+            if fn.split(".")[-1] == "jpg"
+        ]
         print(labels_df.head())
         img_codes = set(labels_df.index)
 
@@ -21,7 +25,7 @@ class HerbariumDataset(Dataset):
 
         print(len(self.img_ids))
         print(len(self.labels))
-        assert (len(self.img_ids) == len(self.labels))
+        assert len(self.img_ids) == len(self.labels)
 
     def __len__(self):
         return len(self.img_ids)
