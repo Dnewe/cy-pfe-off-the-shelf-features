@@ -22,9 +22,10 @@ def cross_validation(
     accuracies = []
     precisions = []
     recalls = []
+    f1s = []
 
     tqdm_split = tqdm(kfold.split(dataset), total=k_folds, desc="Folds")
-    for fold, (train_idxs, val_idxs) in enumerate(tqdm_split):
+    for train_idxs, val_idxs in tqdm_split:
 
         train_subset = Subset(dataset, list(train_idxs))
         val_subset = Subset(dataset, list(val_idxs))
@@ -39,7 +40,9 @@ def cross_validation(
         accuracies.append(accuracy)
         precisions.append(precision)
         recalls.append(recall)
+        f1s.append(f1)
 
     print(f"accuracy : {np.mean(accuracies):.3f}")
     print(f"precision : {np.mean(precisions):.3f}")
     print(f"recall : {np.mean(recalls):.3f}")
+    print(f"f1-score : {np.mean(f1s):.3f}")

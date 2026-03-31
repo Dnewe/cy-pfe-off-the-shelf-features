@@ -1,7 +1,7 @@
 
 # models and layers to extract
 models:
-  resnet50: {tap_layer: 3}
+  resnet50: {tap_layer: 4}
   vit_b_16: {tap_layer: 6}
 
 
@@ -14,9 +14,9 @@ extraction:
 processing:
   k_folds: 5 # number of fold for k-fold cross-validation
   clustering_intra: "knn" # "mean" or "knn" or "none": clustering intra-label
-  n_clusters: 25 # number of intra-label clutsers (if using knn)
-  clustering_inter: "max" # "max" or "topk":  clustering inter-label
-  k_majority: 5 # k majority label (if using topk)
-  model_weights: {resnet50: 1., vit_b_16: 1.} # weights applied to model features for cosine similarity
+  n_clusters: 12 # number of intra-label clutsers (if using knn)
+  clustering_inter: "topk" # "max" or "topk":  clustering inter-label
+  k_majority: 3 # k majority label (if using topk)
+  model_weights: {resnet50: 1., vit_b_16: 3.} # weights applied to model features for cosine similarity
 
   

@@ -9,12 +9,12 @@ from typing import Dict, List, Any
 def cosine_cnn(x1, x2):
     # x: [B, C, S*S]
     sim = F.cosine_similarity(x1, x2, dim=1)  # per channel
-    return sim.mean()  # aggregate over channels
+    return sim.mean()
 
 
 def cosine_vit(x1, x2):
     # x: [B, P, E]
-    sim = F.cosine_similarity(x1, x2, dim=1)  # per embedding dim
+    sim = F.cosine_similarity(x1, x2, dim=2)  # per embedding dim
     return sim.mean()
 
 
@@ -22,7 +22,7 @@ def cosine_similarity(
     tensors: Dict[str, torch.Tensor],
     centroids: Dict[str, Dict[str, List[torch.Tensor]]],
     weights: Dict[str, float],
-):  # TODO add weights
+):
     """
     Compute similarity scores per label
 
