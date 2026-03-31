@@ -1,12 +1,22 @@
 
+# models and layers to extract
+models:
+  resnet50: {tap_layer: 3}
+  vit_b_16: {tap_layer: 6}
+
 
 extraction:
-  data_dir: "data/01_raw/herbonaute"
-  max_imgs: 50
+  data_dir: "data/01_raw/epines"
+  batch_size: 1
+  max_imgs: -1 # for debug
+  use_cache: True
 
-  models:
-    cnn_layer: 3
-    vit_layer: 6
+processing:
+  k_folds: 5 # number of fold for k-fold cross-validation
+  clustering_intra: "knn" # "mean" or "knn" or "none": clustering intra-label
+  n_clusters: 25 # number of intra-label clutsers (if using knn)
+  clustering_inter: "max" # "max" or "topk":  clustering inter-label
+  k_majority: 5 # k majority label (if using topk)
+  model_weights: {resnet50: 1., vit_b_16: 1.} # weights applied to model features for cosine similarity
+
   
-  
-train_test_split: [0.8, 0.2]

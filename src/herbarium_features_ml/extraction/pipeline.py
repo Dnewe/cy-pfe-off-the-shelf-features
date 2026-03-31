@@ -1,11 +1,14 @@
 import torchvision.transforms as transforms
 import torch
 import numpy as np
-from torch.utils.data import Subset
+import os
+from torch.utils.data import Subset, DataLoader
 
 from herbarium_features_ml.utils.args import get_config
-from herbarium_features_ml.extraction.herbarium_dataset import HerbariumDataset
+from herbarium_features_ml.utils.fs_io import create_dir
+from herbarium_features_ml.extraction.herbarium_dataset import HerbariumDataset, collate_fn
 from herbarium_features_ml.extraction.features_extractor import FeaturesExtractor
+from herbarium_features_ml.constants.paths import INTERMEDIATE_DIR
 
 
 def pipeline_extraction(config, models):
@@ -20,9 +23,13 @@ def pipeline_extraction(config, models):
     if config["max_imgs"] > 0:
         dataset = Subset(dataset, range(config["max_imgs"]))
 
+    loader = DataLoader(dataset, batch_size=config["batch_size"], collate_fn=collate_fn, num_workers=2)
+
     features_extractor = FeaturesExtractor(models)
 
-    features_extractor.process_dataset(dataset, unique_labels, "data/02_intermediate")
+    extracted_features_dir = os.path.join(INTERMEDIATE_DIR, "extracted_features")
+    create_dir(extracted_features_dir)
+    features_extractor.process_dataset(loader, unique_labels, extracted_features_dir, config["use_cache"])
 
 
 if __name__ == "__main__":
