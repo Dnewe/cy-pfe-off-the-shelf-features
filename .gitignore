@@ -21,4 +21,3 @@ __MACOSX/
 # Processed data
 *.pt
 *.pth
-*.json

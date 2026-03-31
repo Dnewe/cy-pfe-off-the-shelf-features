@@ -1,0 +1,30 @@
+{
+    // Use IntelliSense to learn about possible attributes.
+    // Hover to view descriptions of existing attributes.
+    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Extraction",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "src/herbarium_features_ml/extraction/pipeline.py",
+            "console": "integratedTerminal",
+            "args": [
+                "--config",
+                "conf/parameters.yaml"
+            ]
+        },
+        {
+            "name": "Processing",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "src/herbarium_features_ml/processing/pipeline.py",
+            "console": "integratedTerminal",
+            "args": [
+                "--config",
+                "conf/parameters.yaml"
+            ]
+        }
+    ]
+}
