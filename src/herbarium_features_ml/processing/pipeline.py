@@ -6,8 +6,6 @@ from herbarium_features_ml.processing.cross_validation import cross_validation
 from herbarium_features_ml.constants.paths import INTERMEDIATE_DIR
 
 
-
-
 def pipeline_processing(config, models):
     """Processing pipeline"""
     model_names = [

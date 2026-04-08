@@ -4,6 +4,7 @@ import torch.nn.functional as F
 import heapq
 from collections import defaultdict, Counter
 from typing import Dict, List, Any
+from tqdm import tqdm
 
 
 def cosine_cnn(x1, x2):
@@ -71,25 +72,49 @@ def get_prediction(sim_scores: List[Dict[str, Any]], mode="max", k_majority=3):
         return most_common_label
 
 
-def evaluate(dataset, centroids, weights, clustering_inter, k_majority):
+def evaluate(dataset, centroids, weights, clustering_inter, k_majority, verbose=True):
     pred_labels = []
-    true_labels = []
+    target_labels = []
 
-    for tensors, label in dataset:
+    for tensors, label in tqdm(dataset):
         similarity_scores = cosine_similarity(tensors, centroids, weights)
 
         pred_label = get_prediction(similarity_scores, clustering_inter, k_majority)
         pred_labels.append(pred_label)
-        true_labels.append(label)
+        target_labels.append(label)
 
-    tp = sum((int(p == "1.0" and t == "1.0") for p, t in zip(pred_labels, true_labels)))
-    tn = sum((int(p == "0.0" and t == "0.0") for p, t in zip(pred_labels, true_labels)))
-    fp = sum((int(p == "1.0" and t == "0.0") for p, t in zip(pred_labels, true_labels)))
-    fn = sum((int(p == "0.0" and t == "1.0") for p, t in zip(pred_labels, true_labels)))
+    unique_labels = np.unique(target_labels)
+    num_labels = len(unique_labels)
+    label_to_idx = {l: i for i, l in enumerate(unique_labels)}
+    idx_to_label = {i: l for i, l in enumerate(unique_labels)}
+    conf_matrix = np.zeros((num_labels, num_labels))  # (true, pred)
+    for pred, true in zip(pred_labels, target_labels):
+        conf_matrix[label_to_idx[true], label_to_idx[pred]] += 1
 
-    accuracy = (tp + tn) / (tp + tn + fp + fn)
-    precision = tp / (tp + fp)
-    recall = tp / (tp + fn)
-    f1 = 2 * precision * recall / (precision + recall)
+    precisions = {}
+    recalls = {}
+    f1s = {}
 
-    return accuracy, precision, recall, f1
+    total = conf_matrix.sum()
+
+    for k in range(num_labels):
+        label = idx_to_label[k]
+        tp = conf_matrix[k, k]
+        fp = conf_matrix[:, k].sum() - tp
+        fn = conf_matrix[k, :].sum() - tp
+
+        precisions[label] = tp / (tp + fp + 1e-8)
+        recalls[label] = tp / (tp + fn + 1e-8)
+        f1s[label] = (
+            2
+            * precisions[label]
+            * recalls[label]
+            / (precisions[label] + recalls[label] + 1e-8)
+        )
+
+    accuracy = sum(conf_matrix[k, k] for k in range(num_labels)) / total
+    label_weights = {
+        idx_to_label[k]: np.sum(conf_matrix[k, :]) / total for k in range(num_labels)
+    }
+
+    return accuracy, precisions, recalls, f1s, label_weights

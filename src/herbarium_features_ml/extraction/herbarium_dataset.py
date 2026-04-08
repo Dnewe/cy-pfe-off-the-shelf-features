@@ -3,26 +3,25 @@ import torch
 import pandas as pd
 from torch.utils.data import Dataset
 import torchvision
+import re
+
+import numpy
 
 
 class HerbariumDataset(Dataset):
     def __init__(self, data_dir, transform=None) -> None:
         super().__init__()
         self.transform = transform
-        self.dir_original = os.path.join(data_dir, "mission_herbonaute_2000")
-        self.dir_segmented = os.path.join(data_dir, "mission_herbonaute_2000_seg_black")
-        labels_df = pd.read_csv(os.path.join(data_dir, "Data_v2.csv"), index_col="code")
+        self.dir_original = os.path.join(data_dir, "images")
+        self.dir_segmented = os.path.join(data_dir, "masks")
 
-        img_names = [
+        self.img_ids = [
             fn.split(".")[0]
             for fn in os.listdir(self.dir_original)
-            if fn.split(".")[-1] == "jpg"
+            if fn.endswith(".jpg")
         ]
-        img_codes = set(labels_df.index)
-
-        self.img_ids = list(img_codes.intersection(img_names))
-        self.labels = [labels_df.loc[id, "epines"] for id in self.img_ids]
-        assert len(self.img_ids) == len(self.labels)
+        self.labels = [re.sub(r"\d+", "", img_id) for img_id in self.img_ids]
+        print(numpy.unique(self.labels))
 
     def __len__(self):
         return len(self.img_ids)
@@ -45,7 +44,7 @@ class HerbariumDataset(Dataset):
             img_segmented = self.transform(img_segmented)
 
         return img_original, img_segmented, label, img_id
-    
+
 
 def collate_fn(batch):
     # remove failed samples
@@ -57,6 +56,5 @@ def collate_fn(batch):
     x, _, y, img_id = zip(*batch)
 
     x = torch.stack(x)
-    y = torch.tensor(y)
 
     return x, None, y, img_id

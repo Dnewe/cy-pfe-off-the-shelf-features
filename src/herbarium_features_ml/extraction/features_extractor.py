@@ -58,10 +58,10 @@ class FeaturesExtractor:
                     print(f"Batch is None")
                     continue
 
-                x, _, y , img_ids = batch
+                x, _, y, img_ids = batch
 
                 feat = model(x)
 
                 for f, label, img_id in zip(feat, y, img_ids):
-                    feat_fp = os.path.join(label_dirs[label.item()], f"{img_id}.pt")
-                    torch.save(f, feat_fp)
+                    feat_fp = os.path.join(label_dirs[label], f"{img_id}.pt")
+                    torch.save(f, feat_fp)  # TODO THIS DOES NOT WORK FOR BATCH SIZE > 1

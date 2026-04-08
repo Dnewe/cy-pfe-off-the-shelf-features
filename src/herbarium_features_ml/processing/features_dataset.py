@@ -39,6 +39,7 @@ class FeaturesDataset(Dataset):
     def __getitem__(self, index):
         label = self.features[index]["label"]
         tensors = {
-            k: torch.load(v) for k, v in self.features[index]["features"].items()
+            k: torch.load(v).unsqueeze(0)
+            for k, v in self.features[index]["features"].items()
         }
         return tensors, label
